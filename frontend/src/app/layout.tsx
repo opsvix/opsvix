@@ -18,7 +18,9 @@ const geistMono = Geist_Mono({
 const MerriWeather = Merriweather({
   variable: "--font-merriweather",
   subsets: ["latin"],
-  weight: "300",
+  weight: ["300", "400"],
+  style: ["normal", "italic"],
+  display: "swap",
 })
 
 const telegraf = localFont({
@@ -40,13 +42,44 @@ const telegraf = localFont({
     },
   ],
   variable: "--font-telegraf",
+  display: "swap",
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://opsvix.com"; // TODO: confirm production domain
+const description =
+  "Opsvix Solutions partners with global companies to design, build, and scale digital products through strong engineering, practical AI, and reliable cloud systems.";
+
 export const metadata: Metadata = {
-  title: "Opsvix",
-  description: `Opsvix Solutions partners with global companies to design, build, and
-        scale digital products through strong engineering, practical AI, and
-        reliable cloud systems.`,
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: "Opsvix | Product, AI & Cloud Engineering Partner",
+    template: "%s | Opsvix",
+  },
+  description,
+  keywords: [
+    "software development company",
+    "offshore development team",
+    "AI development agency",
+    "AI automation",
+    "product engineering",
+    "MVP development",
+    "cloud DevOps",
+    "UI UX design agency",
+    "dedicated development team",
+  ],
+  openGraph: {
+    type: "website",
+    siteName: "Opsvix Solutions",
+    title: "Opsvix | Product, AI & Cloud Engineering Partner",
+    description,
+    url: siteUrl,
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Opsvix | Product, AI & Cloud Engineering Partner",
+    description,
+  },
 };
 
 export default function RootLayout({

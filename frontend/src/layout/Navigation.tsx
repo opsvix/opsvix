@@ -10,9 +10,22 @@ import SelectionIndicator from "./nav-footer/SelectionIndicator";
 
 const navItems = [
   { id: "home", label: "Home", href: "/" },
-  { id: "portfolio", label: "Portfolio", href: "/portfolio" },
+  { id: "services", label: "Services", href: "/services" },
+  { id: "work", label: "Work", href: "/portfolio" },
+  { id: "industries", label: "Industries", href: "/industries", desktopOnly: true },
+  { id: "process", label: "Process", href: "/process", desktopOnly: true },
+  { id: "about", label: "About", href: "/about" },
   { id: "connect", label: "Connect", href: "/contact" },
 ];
+
+const itemForPath = (pathname: string) => {
+  if (pathname.startsWith("/services")) return "services";
+  if (pathname.startsWith("/portfolio")) return "work";
+  if (pathname.startsWith("/industries")) return "industries";
+  if (pathname.startsWith("/process")) return "process";
+  if (pathname.startsWith("/about")) return "about";
+  return "home";
+};
 
 const menuVariants = {
   nav: {
@@ -32,7 +45,8 @@ const menuVariants = {
 
 export function Navigation() {
   const { openContact } = useContact();
-  const [activeItem, setActiveItem] = useState("home");
+  const pathname = usePathname();
+  const [activeItem, setActiveItem] = useState(() => itemForPath(pathname));
   // const [menuOpen, setMenuOpen] = useState(true);
   const [indicatorStyle, setIndicatorStyle] = useState({
     left: 0,
@@ -40,19 +54,12 @@ export function Navigation() {
     opacity: 0,
   });
   const itemRefs = useRef<{ [key: string]: HTMLAnchorElement | null }>({});
-  const pathname = usePathname();
   const [lastPathname, setLastPathname] = useState(pathname);
 
   // Update active item based on pathname path during render
   if (pathname !== lastPathname) {
-    let newItem = "home";
-    if (pathname === "/packages") newItem = "packages";
-    else if (pathname === "/support") newItem = "support";
-    else if (pathname === "/about") newItem = "about";
-    else if (pathname === "/") newItem = "home";
-
     setLastPathname(pathname);
-    setActiveItem(newItem);
+    setActiveItem(itemForPath(pathname));
   }
 
   // Update indicator position when activeItem changes
@@ -145,14 +152,14 @@ export function Navigation() {
       initial={{ y: 100 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
-      className="fixed bottom-5 left-0 right-0 z-50 p-4"
+      className="fixed bottom-3 md:bottom-5 left-0 right-0 z-50 px-2 py-3 md:p-4"
     >
-      <div className="flex  items-center justify-center w-fit md:max-w-7xl mx-auto">
+      <div className="flex  items-center justify-center w-fit max-w-full md:max-w-7xl mx-auto">
         <motion.nav
           variants={menuVariants}
           // animate={!menuOpen ? "footer" : "nav"}
           transition={{ duration: 0.5, ease: "easeInOut" }}
-          className="w-full h-14  md:w-auto bg-[#5f7084]/10 backdrop-blur-3xl border border-white rounded-full px-1.5 py-1 shadow-[0px_0px_30px_rgba(0,0,0,0.06)]  inset-shadow-[0_0_20px] inset-shadow-white"
+          className="w-full max-w-full overflow-x-auto no-scrollbar h-14  md:w-auto bg-white/65 backdrop-blur-2xl border border-white rounded-full px-1.5 py-1 shadow-[0px_0px_30px_rgba(0,0,0,0.06)]  inset-shadow-[0_0_20px] inset-shadow-white"
         >
           <div className="flex justify-between  items-center gap-1 relative ">
 
@@ -182,7 +189,7 @@ export function Navigation() {
                 }}
                 href={item.href}
                 onClick={(e) => handleNavClick(e, item.href, item.id)}
-                className={` relative px-6 py-3 text-sm font-medium transition-colors duration-200 z-10 ${activeItem === item.id
+                className={` relative px-2.5 min-[380px]:px-3 md:px-5 lg:px-6 py-3 text-[13px] md:text-sm font-medium whitespace-nowrap transition-colors duration-200 z-10 ${item.desktopOnly ? "hidden lg:block" : ""} ${activeItem === item.id
                   ? "text-gray-800" // active text color
                   : "text-gray-500 hover:text-[#5C82A3]"
                   }`}
