@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 // import MenuIcon from "@/ui/icon-menu";
 import { useContact } from "@/context/ContactContext";
+import { useSmoothScroll } from "@/context/SmoothScrollContext";
 // import { MobNav } from "./nav-footer/MobNav";
 import SelectionIndicator from "./nav-footer/SelectionIndicator";
 
@@ -45,6 +46,7 @@ const menuVariants = {
 
 export function Navigation() {
   const { openContact } = useContact();
+  const smoothScroll = useSmoothScroll();
   const pathname = usePathname();
   const [activeItem, setActiveItem] = useState(() => itemForPath(pathname));
   // const [menuOpen, setMenuOpen] = useState(true);
@@ -131,7 +133,11 @@ export function Navigation() {
       const section = document.getElementById(sectionId);
 
       if (section) {
-        section.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (smoothScroll) {
+          smoothScroll.scrollTo(section);
+        } else {
+          section.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
         setActiveItem(id);
         // Update URL hash without jumping
         window.history.pushState(null, "", href);
@@ -139,7 +145,11 @@ export function Navigation() {
     } else if (href === "/" && pathname === "/") {
       // Scroll to top on home page
       e.preventDefault();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (smoothScroll) {
+        smoothScroll.scrollTo(0);
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
       setActiveItem("home");
     } else {
       // Let Next.js handle normal navigation
